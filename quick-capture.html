@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quick Capture — PromptForge</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a12;--panel:#13132a;--panel-2:#191934;--border:#262649;--text:#e7e9ff;--text-dim:#9ea0c8;--muted:#6c6f99;--brand:#7c5cff;--accent:#22d3ee;--good:#34d399}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(800px 400px at 70% -10%, rgba(124,92,255,.2), transparent 60%), var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+  .card{width:min(720px,100%);background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+  h1{margin:0;font-size:18px}
+  .sub{color:var(--text-dim);font-size:13px;margin-top:4px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  label{display:block;font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+  input,textarea,select{
+    width:100%;background:#0f0f1c;border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;outline:none;
+  }
+  textarea{resize:vertical;min-height:90px}
+  input:focus,textarea:focus,select:focus{border-color:rgba(124,92,255,.6);box-shadow:0 0 0 3px rgba(124,92,255,.18)}
+  .actions{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+  .spacer{flex:1}
+  .btn{padding:9px 14px;border-radius:10px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);cursor:pointer;font-weight:600;font-size:13px;font-family:inherit}
+  .btn.primary{background:linear-gradient(180deg, var(--brand), #5d3eff);border-color:rgba(255,255,255,.12);color:white;box-shadow:0 6px 16px rgba(124,92,255,.35)}
+  .chip{font-size:11px;padding:4px 9px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim)}
+  .chip.good{background:rgba(52,211,153,.12);color:#a7f3d0;border-color:rgba(52,211,153,.35)}
+  .status{font-size:12.5px;margin-top:10px;color:var(--good);min-height:18px}
+  .meter{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .m{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:6px 11px;font-size:12px;color:var(--text-dim)}
+  .m b{color:var(--text);font-weight:600;margin-right:4px}
+  .kbd{font-family:'JetBrains Mono',monospace;background:var(--panel-2);border:1px solid var(--border);padding:1px 6px;border-radius:6px;font-size:11px}
+  .ext-status{font-size:11px;color:var(--muted);margin-top:6px}
+  .ext-status.ok{color:var(--good)}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:32px;height:32px;border-radius:8px;background:conic-gradient(from 200deg, var(--brand), var(--accent));display:grid;place-items:center;color:#0a0a12;font-weight:800">PM</div>
+      <div>
+        <h1>Quick Capture</h1>
+        <div class="sub">Paste a prompt + response from any AI app. Use <span class="kbd">⌘V</span> to fill the focused field.</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="chip" id="ext-chip">Checking extension…</span>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Source</label>
+        <select id="source">
+          <option>ChatGPT (Mac)</option>
+          <option>Claude (Mac)</option>
+          <option>Gemini (Mac)</option>
+          <option>Codex CLI</option>
+          <option>Cursor</option>
+          <option>API / Other</option>
+        </select>
+      </div>
+      <div>
+        <label>Model</label>
+        <select id="model">
+          <optgroup label="OpenAI">
+            <option value="gpt-5.5">GPT-5.5</option>
+            <option value="gpt-5.4">GPT-5.4</option>
+            <option value="gpt-5">GPT-5</option>
+            <option value="gpt-5-mini">GPT-5 mini</option>
+            <option value="o3">o3</option>
+          </optgroup>
+          <optgroup label="Anthropic">
+            <option value="claude-opus-4.7">Claude Opus 4.7</option>
+            <option value="claude-sonnet-4.6" selected>Claude Sonnet 4.6</option>
+            <option value="claude-sonnet-4.5">Claude Sonnet 4.5</option>
+            <option value="claude-haiku-4.5">Claude Haiku 4.5</option>
+          </optgroup>
+          <optgroup label="Google">
+            <option value="gemini-3-pro">Gemini 3 Pro</option>
+            <option value="gemini-3-flash">Gemini 3 Flash</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <label>Prompt</label>
+      <textarea id="prompt" placeholder="Paste your prompt..."></textarea>
+    </div>
+    <div style="margin-top:10px">
+      <label>Response (optional but recommended)</label>
+      <textarea id="response" placeholder="Paste the AI response..."></textarea>
+    </div>
+
+    <div class="meter">
+      <div class="m"><b id="m-in">0</b>input tokens</div>
+      <div class="m"><b id="m-out">0</b>output tokens</div>
+      <div class="m"><b id="m-cost">$0.0000</b>est. cost</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="paste-prompt">Paste prompt from clipboard</button>
+      <button class="btn" id="paste-response">Paste response from clipboard</button>
+      <div class="spacer"></div>
+      <button class="btn" id="save-again">Save & new (⌘↵)</button>
+      <button class="btn primary" id="save">Save capture</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="ext-status" id="ext-detail"></div>
+  </div>
+
+<script>
+// Pricing per 1M tokens (USD), May 2026.
+// Mirror of the central catalog in promptforge/index.html → MODELS.
+const MODELS = {
+  // OpenAI
+  'gpt-5.5':            { in:5.00,  out:30.00 },
+  'gpt-5.4':            { in:2.50,  out:15.00 },
+  'gpt-5':              { in:1.25,  out:10.00 },
+  'gpt-5-mini':         { in:0.25,  out:2.00  },
+  'o3':                 { in:2.00,  out:8.00  },
+  // Anthropic
+  'claude-opus-4.7':    { in:5.00,  out:25.00 },
+  'claude-sonnet-4.6':  { in:3.00,  out:15.00 },
+  'claude-sonnet-4.5':  { in:3.00,  out:15.00 },
+  'claude-haiku-4.5':   { in:1.00,  out:5.00  },
+  // Google
+  'gemini-3-pro':       { in:2.00,  out:12.00 },
+  'gemini-3-flash':     { in:0.50,  out:3.00  },
+  'gemini-2.5-pro':     { in:1.25,  out:10.00 },
+  'gemini-2.5-flash':   { in:0.30,  out:2.50  },
+};
+const $ = (s) => document.querySelector(s);
+const estTokens = (s) => s ? Math.max(1, Math.ceil(s.trim().length/4)) : 0;
+const cost = (m,a,b)=>{ const x=MODELS[m]||MODELS['gpt-5']; return (a*x.in + b*x.out)/1_000_000; };
+const fmtMoney = (n)=>'$' + (Math.round(n*10000)/10000).toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
+
+let extReady = false;
+window.addEventListener('message', (ev)=>{
+  const d = ev.data;
+  if (!d || d.source !== 'pmlab-extension') return;
+  if (d.type === 'hello'){ extReady = true; $('#ext-chip').textContent = 'Extension connected'; $('#ext-chip').className = 'chip good'; }
+});
+setTimeout(()=>{
+  if (!extReady){
+    $('#ext-chip').textContent = 'No extension — using local fallback';
+    $('#ext-detail').textContent = 'Captures will queue in localStorage and import into the Lab when you open it.';
+  }
+}, 700);
+
+function updateMeter(){
+  const p = $('#prompt').value, r = $('#response').value;
+  const inT = estTokens(p), outT = estTokens(r);
+  $('#m-in').textContent = inT.toLocaleString();
+  $('#m-out').textContent = outT.toLocaleString();
+  $('#m-cost').textContent = fmtMoney(cost($('#model').value, inT, outT));
+}
+['prompt','response','model'].forEach(id => $('#'+id).addEventListener('input', updateMeter));
+
+async function pasteInto(id){
+  try { $('#'+id).value = await navigator.clipboard.readText(); updateMeter(); $('#'+id).focus(); }
+  catch(e){ alert('Clipboard read failed: ' + e.message); }
+}
+$('#paste-prompt').onclick = ()=>pasteInto('prompt');
+$('#paste-response').onclick = ()=>pasteInto('response');
+
+function uid(){ return 'qc_' + Math.random().toString(36).slice(2,10) }
+
+function saveCapture(){
+  const prompt = $('#prompt').value.trim();
+  const response = $('#response').value.trim();
+  if (!prompt){ $('#status').textContent = 'Add a prompt first.'; $('#status').style.color = '#f87171'; return false; }
+  const cap = {
+    id: uid(),
+    source: $('#source').value,
+    model: $('#model').value,
+    prompt, response,
+    ts: Date.now(),
+    inputTokens: estTokens(prompt),
+    outputTokens: estTokens(response),
+    via: 'quick-capture',
+  };
+  if (extReady){
+    window.postMessage({ source:'pmlab-page', type:'PMLAB_SAVE_CAPTURE', capture: cap }, '*');
+    $('#status').style.color = ''; $('#status').textContent = 'Saved to extension — will sync to the Lab.';
+  } else {
+    // Local fallback queue (read by lab when opened)
+    const QKEY = 'pmlab_quick_queue';
+    const q = JSON.parse(localStorage.getItem(QKEY) || '[]');
+    q.push(cap); localStorage.setItem(QKEY, JSON.stringify(q));
+    $('#status').style.color = ''; $('#status').textContent = 'Saved locally (' + q.length + ' queued). Open the Lab to import.';
+  }
+  return true;
+}
+
+$('#save').onclick = ()=>saveCapture();
+$('#save-again').onclick = ()=>{
+  if (saveCapture()){
+    $('#prompt').value = ''; $('#response').value = '';
+    updateMeter(); $('#prompt').focus();
+  }
+};
+document.addEventListener('keydown', (e)=>{
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); $('#save-again').click(); }
+});
+
+// Try to auto-fill from clipboard on load if it looks like a prompt.
+(async ()=>{
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t && t.length > 8) $('#prompt').value = t;
+    updateMeter();
+  } catch(_) {}
+  $('#prompt').focus();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+{
+  "manifest_version": 3,
+  "name": "PromptForge — Auto Capture",
+  "version": "1.4.4",
+  "description": "Auto-captures your prompts and responses from ChatGPT, Claude, Gemini, Perplexity and pipes them into PromptForge for analysis. v1.4.4 adds a network probe that reads the model identifier from the vendor's actual API response — bulletproof against UI changes.",
+  "permissions": ["storage", "unlimitedStorage", "activeTab", "scripting", "alarms"],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+    "https://www.perplexity.ai/*",
+    "https://perplexity.ai/*",
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*",
+    "file:///*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "PromptForge — Captures",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*"
+      ],
+      "js": ["content/net-probe-bootstrap.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": ["content/site-config.js", "content/capture.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content/site-config.js", "content/capture.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "js": ["content/site-config.js", "content/capture.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*"
+      ],
+      "js": ["content/site-config.js", "content/capture.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "file:///*/promptforge/index.html",
+        "file:///*/promptforge/quick-capture.html",
+        "https://*/promptforge/*"
+      ],
+      "js": ["content/lab-bridge.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["content/lab-bridge.js", "content/net-probe.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

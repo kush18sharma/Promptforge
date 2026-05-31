@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>PromptForge</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">PF</div>
+      <div>
+        <div class="name">PromptForge</div>
+        <div class="sub" id="build-version">Auto-capture · loading</div>
+      </div>
+      <div class="spacer"></div>
+      <button id="open-lab" class="btn primary small" title="Open PromptForge">Open Lab</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="label">Captures</div><div class="val" id="s-total">0</div></div>
+    <div class="stat"><div class="label">Today</div><div class="val" id="s-today">0</div></div>
+    <div class="stat"><div class="label">Tokens</div><div class="val" id="s-tok">0</div></div>
+    <div class="stat"><div class="label">Est. cost</div><div class="val" id="s-cost">$0.00</div></div>
+  </section>
+
+  <div class="row tabs">
+    <div class="tab active" data-tab="recent">Recent</div>
+    <div class="tab" data-tab="diag">Diagnose this tab</div>
+    <div class="tab" data-tab="manual">Manual capture</div>
+    <div class="spacer"></div>
+    <button id="clear" class="btn ghost small" title="Clear all captures">Clear</button>
+  </div>
+
+  <section id="tab-recent" class="pane active">
+    <div id="caps" class="caps"></div>
+  </section>
+
+  <section id="tab-diag" class="pane">
+    <p class="hint">Open ChatGPT / Claude / Gemini / Perplexity in the active tab, then refresh this panel. Use <strong>Force capture</strong> if a conversation isn't being picked up automatically.</p>
+    <div id="diag-out" class="diag-out">Loading…</div>
+    <div class="row" style="margin-top:8px">
+      <button id="diag-refresh" class="btn small">Refresh</button>
+      <button id="diag-force" class="btn primary small">Force capture this conversation</button>
+    </div>
+  </section>
+
+  <section id="tab-manual" class="pane">
+    <p class="hint">Use this for Mac apps (Claude desktop, ChatGPT Mac, Gemini Mac) and any tool the browser extension can't see.</p>
+    <label>Source</label>
+    <select id="m-source">
+      <option>ChatGPT (Mac)</option>
+      <option>Claude (Mac)</option>
+      <option>Gemini (Mac)</option>
+      <option>Codex CLI</option>
+      <option>Other</option>
+    </select>
+    <label>Model</label>
+    <select id="m-model">
+      <optgroup label="OpenAI">
+        <option value="gpt-5.5">GPT-5.5</option>
+        <option value="gpt-5.4">GPT-5.4</option>
+        <option value="gpt-5">GPT-5</option>
+        <option value="gpt-5-mini">GPT-5 mini</option>
+        <option value="o3">o3</option>
+      </optgroup>
+      <optgroup label="Anthropic">
+        <option value="claude-opus-4.7">Claude Opus 4.7</option>
+        <option value="claude-sonnet-4.6" selected>Claude Sonnet 4.6</option>
+        <option value="claude-sonnet-4.5">Claude Sonnet 4.5</option>
+        <option value="claude-haiku-4.5">Claude Haiku 4.5</option>
+      </optgroup>
+      <optgroup label="Google">
+        <option value="gemini-3-pro">Gemini 3 Pro</option>
+        <option value="gemini-3-flash">Gemini 3 Flash</option>
+        <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+        <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+      </optgroup>
+    </select>
+    <label>Prompt</label>
+    <textarea id="m-prompt" rows="4" placeholder="Paste the prompt you sent..."></textarea>
+    <label>Response</label>
+    <textarea id="m-resp" rows="6" placeholder="Paste the AI response..."></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="m-fill-clipboard" class="btn small">Paste from clipboard</button>
+      <div class="spacer"></div>
+      <button id="m-save" class="btn primary small">Save capture</button>
+    </div>
+  </section>
+
+  <footer>
+    <span class="kbd">⌘⇧L</span> opens Quick Capture · captures sync to the Lab automatically
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

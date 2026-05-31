@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PromptForge — Setup & Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a12;
+    --bg-2:#0f0f1c;
+    --panel:#13132a;
+    --panel-2:#191934;
+    --border:#262649;
+    --border-2:#2e2e57;
+    --text:#e7e9ff;
+    --text-dim:#9ea0c8;
+    --muted:#6c6f99;
+    --brand:#7c5cff;
+    --brand-2:#a684ff;
+    --accent:#22d3ee;
+    --good:#34d399;
+    --warn:#fbbf24;
+    --bad:#f87171;
+    --gold:#f6c453;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(124,92,255,.2), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(34,211,238,.12), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+  a{color:var(--brand-2);text-decoration:none;border-bottom:1px dashed rgba(166,132,255,.4)}
+  a:hover{color:var(--accent);border-color:rgba(34,211,238,.45)}
+  code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.92em;background:var(--panel-2);border:1px solid var(--border);padding:1px 7px;border-radius:6px;color:#cdbfff}
+  h1,h2,h3,h4{letter-spacing:-.01em;line-height:1.25}
+  h1{font-size:32px;margin:0 0 8px}
+  h2{font-size:22px;margin:36px 0 14px;display:flex;align-items:center;gap:10px}
+  h2::before{content:"";width:4px;height:18px;background:linear-gradient(180deg,var(--brand),var(--accent));border-radius:3px}
+  h3{font-size:16px;margin:18px 0 8px}
+  h4{font-size:14px;margin:14px 0 6px;color:var(--text-dim)}
+  p{margin:8px 0;color:var(--text)}
+  ul,ol{padding-left:22px}
+  ul li,ol li{margin:6px 0}
+
+  /* Layout */
+  .wrap{display:grid;grid-template-columns:240px 1fr;gap:32px;max-width:1180px;margin:0 auto;padding:32px 24px 80px}
+  @media (max-width: 980px){.wrap{grid-template-columns:1fr;gap:20px}}
+
+  /* Sidebar TOC */
+  aside.toc{position:sticky;top:24px;align-self:start}
+  @media (max-width: 980px){aside.toc{position:static}}
+  .toc-card{
+    background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;
+  }
+  .toc-title{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+  .toc a{display:block;color:var(--text-dim);font-size:13px;padding:6px 8px;border-radius:8px;border:none}
+  .toc a:hover{background:rgba(124,92,255,.1);color:var(--text)}
+  .toc a.active{background:rgba(124,92,255,.18);color:var(--text)}
+  .toc-progress{margin-top:12px;font-size:11px;color:var(--text-dim)}
+  .pbar{height:6px;background:var(--panel-2);border-radius:99px;margin-top:6px;overflow:hidden}
+  .pbar > div{height:100%;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .3s ease}
+
+  /* Hero */
+  .hero{
+    background:linear-gradient(180deg, rgba(124,92,255,.08), transparent 80%);
+    border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:18px;
+  }
+  .hero-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{
+    width:46px;height:46px;border-radius:12px;
+    background:conic-gradient(from 200deg, var(--brand), var(--accent), var(--brand-2), var(--brand));
+    box-shadow:0 10px 22px rgba(124,92,255,.45);
+    display:grid;place-items:center;color:#0a0a12;font-weight:800;font-size:14px;
+  }
+  .hero-sub{color:var(--text-dim);margin:8px 0 14px;font-size:15px;line-height:1.55}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+
+  /* Buttons */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 16px;border-radius:10px;border:1px solid var(--border);
+    background:var(--panel);color:var(--text);cursor:pointer;font-size:13px;font-weight:600;
+    font-family:inherit;text-decoration:none;border-bottom:1px solid var(--border);
+  }
+  .btn:hover{background:var(--panel-2);border-color:var(--border-2);color:var(--text)}
+  .btn.primary{
+    background:linear-gradient(180deg, var(--brand), #5d3eff);
+    border-color:rgba(255,255,255,.12);color:white;
+    box-shadow:0 8px 22px rgba(124,92,255,.35);
+  }
+  .btn.primary:hover{filter:brightness(1.07);color:#fff}
+  .btn.small{padding:6px 11px;font-size:12px}
+  .btn .ico{width:14px;height:14px}
+
+  /* Cards */
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.005)),var(--panel);
+    border:1px solid var(--border);border-radius:14px;padding:18px;
+  }
+  .grid{display:grid;gap:14px}
+  .grid.cols-2{grid-template-columns:1fr 1fr}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width: 760px){.grid.cols-2,.grid.cols-3{grid-template-columns:1fr}}
+
+  /* Tables */
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;margin-top:10px}
+  thead th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);padding:10px 12px;border-bottom:1px solid var(--border)}
+  tbody td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  tbody tr:hover td{background:rgba(255,255,255,.02)}
+
+  /* Chips */
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:11px;padding:3px 8px;border-radius:999px;
+    background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);
+  }
+  .chip.good{background:rgba(52,211,153,.1);color:#a7f3d0;border-color:rgba(52,211,153,.35)}
+  .chip.brand{background:rgba(124,92,255,.12);color:#cdbfff;border-color:rgba(124,92,255,.35)}
+  .chip.warn{background:rgba(251,191,36,.1);color:#fde68a;border-color:rgba(251,191,36,.35)}
+  .chip.bad{background:rgba(248,113,113,.1);color:#fecaca;border-color:rgba(248,113,113,.35)}
+
+  /* Code blocks */
+  pre.code{
+    position:relative;background:var(--bg-2);border:1px solid var(--border);
+    border-radius:12px;padding:14px 14px;margin:10px 0;
+    font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.6;
+    color:#cfd0ee;overflow:auto;
+  }
+  pre.code .copy{
+    position:absolute;top:8px;right:8px;font-family:'Inter',sans-serif;font-size:11px;
+    background:var(--panel);color:var(--text-dim);border:1px solid var(--border);border-radius:7px;
+    padding:4px 8px;cursor:pointer;transition:background .15s ease, color .15s ease;
+  }
+  pre.code .copy:hover{background:var(--panel-2);color:var(--text)}
+  pre.code .copy.ok{color:#a7f3d0;border-color:rgba(52,211,153,.4)}
+  pre.code .kw{color:#c4b5fd}
+  pre.code .str{color:#a7f3d0}
+  pre.code .com{color:var(--muted);font-style:italic}
+  pre.code .pth{color:#fde68a}
+
+  /* Step / checklist */
+  .step{
+    background:var(--panel);border:1px solid var(--border);border-radius:14px;
+    padding:16px;margin-bottom:10px;display:grid;grid-template-columns:30px 1fr;gap:14px;
+  }
+  .step .check{
+    width:22px;height:22px;border-radius:7px;border:1.5px solid var(--border-2);
+    display:grid;place-items:center;cursor:pointer;color:transparent;font-size:14px;font-weight:700;
+    transition:all .15s ease;margin-top:2px;
+  }
+  .step .check:hover{border-color:var(--brand-2)}
+  .step .check.done{background:linear-gradient(180deg,var(--brand),#5d3eff);border-color:var(--brand);color:white}
+  .step.done{opacity:.62}
+  .step .h{font-weight:700;font-size:15px}
+  .step .b{color:var(--text-dim);font-size:13px;margin-top:4px}
+  .step .b p{margin:6px 0;color:var(--text-dim)}
+
+  /* Callout */
+  .note{
+    border-left:3px solid var(--brand);
+    background:linear-gradient(90deg, rgba(124,92,255,.08), transparent 80%);
+    padding:10px 14px;border-radius:0 10px 10px 0;font-size:13.5px;color:var(--text-dim);margin:10px 0;
+  }
+  .note.warn{border-left-color:var(--warn);background:linear-gradient(90deg, rgba(251,191,36,.08), transparent 80%);color:#fde68a}
+  .note.info{border-left-color:var(--accent);background:linear-gradient(90deg, rgba(34,211,238,.08), transparent 80%)}
+
+  /* File tree */
+  .tree{
+    background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:14px;
+    font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.7;
+    color:var(--text-dim);overflow:auto;
+  }
+  .tree .dir{color:#cdbfff;font-weight:600}
+  .tree .file{color:var(--text)}
+  .tree .note-inline{color:var(--muted)}
+
+  /* Source pill (matches lab) */
+  .src{
+    display:inline-flex;align-items:center;gap:5px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    padding:2px 8px;border-radius:6px;
+    background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim);
+  }
+  .src.chatgpt{background:rgba(52,211,153,.1);color:#a7f3d0;border-color:rgba(52,211,153,.35)}
+  .src.claude{background:rgba(167,139,250,.12);color:#ddd6fe;border-color:rgba(167,139,250,.35)}
+  .src.gemini{background:rgba(96,165,250,.12);color:#bfdbfe;border-color:rgba(96,165,250,.35)}
+  .src.perplexity{background:rgba(251,191,36,.12);color:#fde68a;border-color:rgba(251,191,36,.35)}
+  .src.cursor{background:rgba(34,211,238,.12);color:#a5f3fc;border-color:rgba(34,211,238,.35)}
+  .src.codex{background:rgba(251,146,60,.12);color:#fed7aa;border-color:rgba(251,146,60,.4)}
+  .src.quick{background:rgba(248,113,113,.1);color:#fecaca;border-color:rgba(248,113,113,.35)}
+
+  details{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:0 14px;margin:8px 0}
+  details summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+  details summary::after{content:"+";margin-left:auto;color:var(--text-dim);font-size:18px;font-weight:400}
+  details[open] summary::after{content:"−"}
+  details > *:not(summary){padding-bottom:12px}
+
+  /* Toast */
+  .toast{
+    position:fixed;bottom:18px;right:18px;background:var(--panel);border:1px solid var(--border);
+    color:var(--text);padding:10px 14px;border-radius:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:80;
+    transform:translateY(20px);opacity:0;transition:.25s;font-size:13px;
+  }
+  .toast.show{opacity:1;transform:none}
+
+  .kbd{font-family:'JetBrains Mono',monospace;font-size:11.5px;background:var(--panel-2);border:1px solid var(--border);padding:2px 7px;border-radius:6px;color:var(--text-dim)}
+  .spacer{flex:1}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .text-dim{color:var(--text-dim)}
+  hr{border:none;border-top:1px solid var(--border);margin:28px 0}
+
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#23234a;border-radius:8px}
+  ::-webkit-scrollbar-thumb:hover{background:#2e2e5e}
+  ::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <aside class="toc">
+    <div class="toc-card">
+      <div class="toc-title">On this page</div>
+      <nav class="toc">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#sources">Capture sources</a>
+        <a href="#setup">Setup checklist</a>
+        <a href="#use">Using the Lab</a>
+        <a href="#auto">Auto-suggestions</a>
+        <a href="#files">File structure</a>
+        <a href="#privacy">Privacy &amp; security</a>
+        <a href="#trouble">Troubleshooting</a>
+        <a href="#next">What to upgrade next</a>
+      </nav>
+      <div class="toc-progress">
+        <div>Setup <span id="prog-text">0 / 4</span></div>
+        <div class="pbar"><div id="prog-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- ============== HERO ============== -->
+    <section id="overview" class="hero">
+      <div class="hero-top">
+        <div class="logo">PF</div>
+        <div>
+          <h1>PromptForge</h1>
+          <div class="text-dim" style="font-size:13px;margin-top:2px">Forge, run, and price every prompt — PromptOps + LLM tokenomics for product teams.</div>
+          <div class="row" style="gap:6px;margin-top:6px">
+            <span class="chip brand">v1.0</span>
+            <span class="chip">local-first</span>
+            <span class="chip good">no remote server · BYO API key</span>
+          </div>
+        </div>
+      </div>
+      <p class="hero-sub">
+        A PromptOps and LLM-tokenomics workspace for PMs who use LLMs daily.
+        It captures every prompt you run — across <strong>ChatGPT, Claude, Gemini, Perplexity, Cursor, and Mac apps</strong> —
+        and turns that stream into a measurement, library, and decision-support system.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn primary" href="index.html">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>
+          Open the Lab
+        </a>
+        <a class="btn" href="quick-capture.html">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          Open Quick Capture
+        </a>
+        <a class="btn" href="extension/" target="_blank">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM14 14h6v6h-6zM4 14h6v6H4z"/></svg>
+          Open extension folder
+        </a>
+        <a class="btn" href="cursor-hooks/" target="_blank">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4z"/><path d="M9 9l3 3-3 3"/><path d="M13 15h4"/></svg>
+          Open Cursor hooks folder
+        </a>
+      </div>
+    </section>
+
+    <!-- ============== WHAT IT DOES ============== -->
+    <div class="grid cols-3">
+      <div class="card">
+        <h3>Auto-builds your prompt library</h3>
+        <p class="text-dim">Every prompt you run anywhere — versioned, tagged, searchable. No copy-pasting.</p>
+      </div>
+      <div class="card">
+        <h3>Tracks tokens &amp; cost</h3>
+        <p class="text-dim">Per prompt, per model, per use case. See which prompts and models pay for themselves.</p>
+      </div>
+      <div class="card">
+        <h3>Compares with real metrics</h3>
+        <p class="text-dim">Replace gut feel with cost-adjusted quality. A/B test prompts and models side-by-side.</p>
+      </div>
+      <div class="card">
+        <h3>Auto-suggests Golden examples</h3>
+        <p class="text-dim">High-quality captures get flagged for your regression test set automatically.</p>
+      </div>
+      <div class="card">
+        <h3>Stakeholder-ready reports</h3>
+        <p class="text-dim">Hours saved, value created, ROI multiple — one click, copyable as Markdown.</p>
+      </div>
+    </div>
+
+    <!-- ============== SOURCES ============== -->
+    <section id="sources">
+      <h2>Capture sources at a glance</h2>
+      <div class="card" style="padding:6px 6px 14px">
+        <table>
+          <thead>
+            <tr><th>Source</th><th>Mechanism</th><th>Capture quality</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="src chatgpt">ChatGPT web</span> <span class="text-dim">chatgpt.com</span></td>
+              <td>Browser extension (DOM observer)</td>
+              <td><span class="chip good">automatic · prompt + response</span></td>
+            </tr>
+            <tr>
+              <td><span class="src claude">Claude web</span> <span class="text-dim">claude.ai</span></td>
+              <td>Browser extension</td>
+              <td><span class="chip good">automatic · prompt + response</span></td>
+            </tr>
+            <tr>
+              <td><span class="src gemini">Gemini web</span> <span class="text-dim">gemini.google.com</span></td>
+              <td>Browser extension</td>
+              <td><span class="chip good">automatic · prompt + response</span></td>
+            </tr>
+            <tr>
+              <td><span class="src perplexity">Perplexity</span></td>
+              <td>Browser extension</td>
+              <td><span class="chip good">automatic · prompt + answer</span></td>
+            </tr>
+            <tr>
+              <td><span class="src cursor">Cursor chat</span></td>
+              <td>Cursor hooks + local capture server (launchd)</td>
+              <td><span class="chip good">automatic · prompt + response + real model</span></td>
+            </tr>
+            <tr>
+              <td><span class="src codex">Codex Desktop / CLI</span> <span class="text-dim">~/.codex/sessions</span></td>
+              <td>JSONL rollout watcher + local capture server (launchd)</td>
+              <td><span class="chip good">automatic · prompt + response + real tokens + real model</span></td>
+            </tr>
+            <tr>
+              <td><span class="src quick">Other Mac apps · CLI · anywhere</span></td>
+              <td>Quick Capture (<span class="kbd">⌘⇧L</span> hotkey)</td>
+              <td><span class="chip warn">one-keystroke · paste-driven</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note warn">
+        <strong>Why no automatic capture for other Mac apps (ChatGPT app, Claude app)?</strong>
+        Native AI apps are sandboxed and use TLS-pinned APIs. Reliable capture would need
+        a system-wide proxy with cert injection, or the macOS Accessibility API — both invasive
+        and fragile. Cursor and Codex both write JSONL transcripts to disk, which is why we can
+        pipe them in losslessly. For everything else, Quick Capture is the pragmatic middle ground:
+        one keystroke per turn, works everywhere including the terminal.
+      </div>
+    </section>
+
+    <!-- ============== SETUP ============== -->
+    <section id="setup">
+      <h2>Setup checklist <span class="chip" id="setup-stat">0 / 4 complete</span></h2>
+      <p class="text-dim">About 3 minutes end-to-end. Click the checkbox on each step as you go — your progress is saved locally.</p>
+
+      <div class="step" data-step="1">
+        <div class="check" aria-label="Mark step 1 done"></div>
+        <div>
+          <div class="h">1. Open the Lab</div>
+          <div class="b">
+            <p>Double-click <code>index.html</code> in this folder. It opens in your default browser at a <code>file://</code> URL. Pin the tab so it's always one click away.</p>
+            <div class="row" style="margin-top:8px"><a class="btn small primary" href="index.html">Open index.html</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step" data-step="2">
+        <div class="check" aria-label="Mark step 2 done"></div>
+        <div>
+          <div class="h">2. Install the browser extension</div>
+          <div class="b">
+            <p>This makes every prompt in ChatGPT / Claude / Gemini / Perplexity flow into the Lab automatically.</p>
+            <ol>
+              <li>Open <a href="chrome://extensions" onclick="event.preventDefault();copyText('chrome://extensions',this)">chrome://extensions</a> (also works in Edge, Brave, Arc — anything Chromium).</li>
+              <li>Enable <strong>Developer mode</strong> (top right).</li>
+              <li>Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder.</li>
+              <li>Click <strong>Details</strong> on the new extension → enable <strong>Allow access to file URLs</strong>.</li>
+              <li>Open ChatGPT / Claude / Gemini and send a test prompt. The extension badge will increment.</li>
+            </ol>
+            <div class="note info">
+              The <em>Allow access to file URLs</em> permission is what lets the extension pipe captures into your local <code>index.html</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step" data-step="3">
+        <div class="check" aria-label="Mark step 3 done"></div>
+        <div>
+          <div class="h">3. Install Cursor hooks <span class="text-dim">+ Codex watcher</span></div>
+          <div class="b">
+            <p>One install script wires up <strong>three</strong> things: Cursor's prompt + response hooks, the Codex Desktop / CLI rollout watcher (if installed), and the local capture server that auto-syncs both into the Lab.</p>
+            <pre class="code"><button class="copy" data-copy>Copy</button><span class="kw">cd</span> <span class="pth">promptforge/cursor-hooks</span>
+./install.sh</pre>
+            <p class="text-dim">Installs Cursor hooks into <code>~/.cursor/hooks/</code> (merging entries into <code>~/.cursor/hooks.json</code> — existing hooks preserved), starts the capture server on <code>127.0.0.1:8765</code>, and — if <code>~/.codex/sessions</code> exists — starts the Codex watcher as a launchd agent. Restart Cursor or run <em>Reload Hooks</em>.</p>
+            <p>From then on:</p>
+            <ul>
+              <li><strong>Cursor</strong> → every prompt + response is appended to <code>~/.pmlab/cursor-captures.jsonl</code>.</li>
+              <li><strong>Codex Desktop / CLI</strong> → the watcher reads each <code>~/.codex/sessions/.../rollout-*.jsonl</code> as Codex writes it, pairs <code>user_message</code> with <code>task_complete</code>, and appends to <code>~/.pmlab/codex-captures.jsonl</code> with the <em>real</em> model name and <em>real</em> token counts from Codex's own <code>token_count</code> events.</li>
+              <li>The browser extension polls <code>127.0.0.1:8765/captures</code> every 30s (or on-demand when you open the Lab) and ingests both feeds.</li>
+            </ul>
+            <p class="text-dim">Manage individually:</p>
+            <ul>
+              <li><code>cursor-hooks/start-server.sh</code> · <code>stop-server.sh</code> · <code>status-server.sh</code> — the merged capture server</li>
+              <li><code>cursor-hooks/start-codex-watcher.sh</code> · <code>stop-codex-watcher.sh</code> · <code>status-codex-watcher.sh</code> — the Codex rollout watcher</li>
+            </ul>
+            <div class="note info">
+              <strong>Codex backfill:</strong> on first run the watcher imports captures from the last 7 days only. Override with <code>PMLAB_CODEX_BACKFILL_DAYS=30 ./start-codex-watcher.sh</code> (set to <code>0</code> for live-only).
+            </div>
+            <div class="note info">
+              The Lab's Captures view shows a <strong>Cursor hook</strong>, <strong>Codex watcher</strong>, and <strong>Live sync</strong> chip so you can see at a glance which feeds are connected.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step" data-step="4">
+        <div class="check" aria-label="Mark step 4 done"></div>
+        <div>
+          <div class="h">4. Bind ⌘⇧L for Quick Capture</div>
+          <div class="b">
+            <p>For Mac apps (Claude desktop, ChatGPT Mac, Gemini Mac, Codex CLI) and anywhere the extension can't see.</p>
+            <ol>
+              <li>Open <strong>Shortcuts.app</strong> on macOS.</li>
+              <li>Click <strong>+</strong> to create a new shortcut. Name it <code>PromptForge — Quick Capture</code>.</li>
+              <li>Add the action <strong>Run Shell Script</strong> (search in the right sidebar). Paste:
+                <pre class="code" style="margin-top:6px"><button class="copy" data-copy>Copy</button><span id="qc-cmd">open -a <span class="str">"Google Chrome"</span> <span class="str">"file:///Users/&lt;you&gt;/Cursor/promptforge/quick-capture.html"</span></span></pre>
+                <span class="text-dim" style="font-size:12px">Swap <code>Google Chrome</code> for <code>Brave Browser</code>, <code>Microsoft Edge</code>, or <code>Arc</code> if that's where your extension lives. Drop <code>-a "..."</code> to use your default browser.</span>
+              </li>
+              <li>In the shortcut details (right panel), set <strong>Run with</strong> to <span class="kbd">⌘⇧L</span>.</li>
+              <li>Press <span class="kbd">⌘⇧L</span> from anywhere. Quick Capture opens, the clipboard auto-pastes into the prompt field, you paste the response, and hit <strong>Save</strong> (or <span class="kbd">⌘↵</span> for save-and-new).</li>
+            </ol>
+            <div class="note warn">
+              <strong>Don't use "Open URLs" with a <code>file://</code> path</strong> — it fails with <code>OSStatus error -54</code> (sandbox permission denied). Use <strong>Run Shell Script</strong> with the <code>open</code> command above, or use <strong>Open File</strong> and pick <code>quick-capture.html</code> via the file picker (granting the shortcut access to it).
+            </div>
+            <div class="note">
+              Tip: in Claude desktop / ChatGPT Mac, select the prompt and response, copy, then hit <span class="kbd">⌘⇧L</span>. The Quick Capture window pastes for you.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== USING THE LAB ============== -->
+    <section id="use">
+      <h2>Using the Lab</h2>
+      <div class="card" style="padding:6px 6px 14px">
+        <table>
+          <thead><tr><th>View</th><th>What it's for</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Dashboard</strong></td><td>KPIs (runs, tokens, cost, quality), time saved, top use cases, recent activity.</td></tr>
+            <tr><td><strong>Captures</strong></td><td>Auto-captured prompts. Filter by source / model / use case. Promote to Library or Golden in one click.</td></tr>
+            <tr><td><strong>Playground</strong></td><td>Test prompts without code. Built-in Prompt Improver suggests upgrades. Compare models side-by-side.</td></tr>
+            <tr><td><strong>Prompt Library</strong></td><td>Versioned, tagged prompts. Forking creates new versions.</td></tr>
+            <tr><td><strong>Experiments</strong></td><td>Run a base prompt across 2+ models. The Lab picks a winner by cost-adjusted quality.</td></tr>
+            <tr><td><strong>Golden Datasets</strong></td><td>Best &amp; worst examples. One-click regression test against current models.</td></tr>
+            <tr><td><strong>Skills Hub</strong></td><td><strong>49 skills</strong> from <a href="https://github.com/deanpeters/Product-Manager-Skills" target="_blank" rel="noopener">Dean Peters' Product Manager Skills</a> (CC&nbsp;BY-NC-SA&nbsp;4.0) — 21 components, 22 interactive advisors, 6 multi-week workflows — plus the Lab's own built-in templates. Filter by source / type / category, click <em>Use in Playground</em> to paste the full SKILL.md, or open the source on GitHub. Run <code>./skills-catalog/sync.sh</code> to refresh from upstream.</td></tr>
+            <tr><td><strong>Analytics</strong></td><td>Cost vs accuracy bubble chart, cost over time, quality by model, model recommendations per use case.</td></tr>
+            <tr><td><strong>Stakeholder Report</strong></td><td>Hours saved / value / ROI report — copy as Markdown or print to PDF.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============== AUTO ============== -->
+    <section id="auto">
+      <h2>How auto-suggestions work</h2>
+      <div class="card">
+        <p>When a capture arrives, the Lab:</p>
+        <ol>
+          <li>Estimates input/output tokens (<code>chars / 4</code> — relative, not billing-grade).</li>
+          <li>Infers the <strong>use case</strong> from prompt keywords (PRD, user story, OKR, persona, retro, etc.).</li>
+          <li>Computes a <strong>quality score</strong> from prompt structure (format hints, audience, constraints) and response shape.</li>
+          <li>Captures with quality ≥ <strong>4.2</strong> get flagged as <span class="chip" style="background:rgba(246,196,83,.15);color:#fde68a;border-color:rgba(246,196,83,.4)">⭐ suggested Golden</span>.</li>
+          <li>One click promotes a capture into the Library; bulk-promote works too.</li>
+        </ol>
+        <p>Use cases that repeat with high quality become <strong>default recommendations per task</strong> in Analytics → "Model recommendations by use case".</p>
+      </div>
+    </section>
+
+    <!-- ============== FILES ============== -->
+    <section id="files">
+      <h2>File structure</h2>
+      <div class="tree">
+<span class="dir">promptforge/</span>
+├── <span class="file">index.html</span>              <span class="note-inline">← the Lab (open this)</span>
+├── <span class="file">quick-capture.html</span>      <span class="note-inline">← ⌘⇧L target</span>
+├── <span class="file">README.html</span>             <span class="note-inline">← this page</span>
+├── <span class="file">README.md</span>
+├── <span class="dir">extension/</span>              <span class="note-inline">← browser extension (load unpacked)</span>
+│   ├── <span class="file">manifest.json</span>
+│   ├── <span class="file">background.js</span>
+│   ├── <span class="file">popup.html · popup.js · popup.css</span>
+│   ├── <span class="file">open-lab.html</span>
+│   └── <span class="dir">content/</span>
+│       ├── <span class="file">site-config.js</span>   <span class="note-inline">← per-site DOM selectors</span>
+│       ├── <span class="file">capture.js</span>       <span class="note-inline">← MutationObserver capture</span>
+│       ├── <span class="file">net-probe.js</span>     <span class="note-inline">← page-world fetch/XHR interceptor → real model_slug</span>
+│       ├── <span class="file">net-probe-bootstrap.js</span> <span class="note-inline">← document_start injector</span>
+│       └── <span class="file">lab-bridge.js</span>    <span class="note-inline">← pipes captures → Lab</span>
+├── <span class="dir">skills-catalog/</span>        <span class="note-inline">← Skills Hub data (Dean Peters, CC BY-NC-SA 4.0)</span>
+│   ├── <span class="file">pm-skills-catalog.json</span> <span class="note-inline">← 49 skill metadata bundle (offline-ready)</span>
+│   ├── <span class="file">sync.sh</span>             <span class="note-inline">← refresh full SKILL.md bodies from upstream</span>
+│   ├── <span class="file">README.md</span>           <span class="note-inline">← attribution + how it works</span>
+│   └── <span class="dir">skills/</span>             <span class="note-inline">← &lt;slug&gt;.md files (created by sync.sh)</span>
+└── <span class="dir">cursor-hooks/</span>          <span class="note-inline">← misleading name: hosts Cursor AND Codex sync</span>
+    ├── <span class="file">install.sh</span>           <span class="note-inline">← run once: hooks + server + Codex watcher</span>
+    ├── <span class="file">hooks.json</span>           <span class="note-inline">← reference; install.sh writes the real one</span>
+    ├── <span class="file">pmlab-capture.sh</span>    <span class="note-inline">← Cursor beforeSubmitPrompt hook</span>
+    ├── <span class="file">pmlab-response.sh</span>   <span class="note-inline">← Cursor afterAgentResponse hook</span>
+    ├── <span class="file">pmlab-server.py</span>     <span class="note-inline">← merges cursor + codex JSONL → /captures</span>
+    ├── <span class="file">pmlab-codex-watch.py</span> <span class="note-inline">← tails ~/.codex/sessions/**/*.jsonl</span>
+    ├── <span class="file">start-server.sh · stop-server.sh · status-server.sh</span>
+    └── <span class="file">start-codex-watcher.sh · stop-codex-watcher.sh · status-codex-watcher.sh</span>
+      </div>
+    </section>
+
+    <!-- ============== PRIVACY ============== -->
+    <section id="privacy">
+      <h2>Privacy &amp; security</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Local-first</h3>
+          <p class="text-dim">Captures live in <code>chrome.storage.local</code> (extension), <code>~/.pmlab/cursor-captures.jsonl</code> (Cursor), <code>~/.pmlab/codex-captures.jsonl</code> (Codex Desktop), and <code>localStorage</code> (Lab). The local capture server binds <strong>only</strong> to <code>127.0.0.1:8765</code> — never to a public interface. Nothing is sent to any remote server.</p>
+        </div>
+        <div class="card">
+          <h3>Bring-your-own keys, encrypted at rest</h3>
+          <p class="text-dim">Capture pipelines never call any LLM API — they read what you already sent in your existing tools. Playground runs and Experiments <em>do</em> call the LLM provider you choose, using a key you supply. Keys are stored locally and encrypted with <strong>AES-GCM</strong> via the Web Crypto API; the wrapping key lives in <code>IndexedDB</code>, the ciphertext in <code>localStorage</code>. Once stored, plaintext is never re-rendered — only the last 4 chars are shown. No key, no server-side traffic.</p>
+        </div>
+        <div class="card">
+          <h3>Wipe in one click</h3>
+          <p class="text-dim">Extension popup → <em>Clear</em>; Lab → Settings → <em>Reset all data</em>; <code>rm -rf ~/.pmlab</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Auditable scope</h3>
+          <p class="text-dim">The extension only runs on the AI sites listed in <code>manifest.json</code> and on the Lab pages. Every line is in this folder.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== TROUBLESHOOTING ============== -->
+    <section id="trouble">
+      <h2>Troubleshooting</h2>
+
+      <details open>
+        <summary>Captures aren't appearing in the Lab</summary>
+        <ul>
+          <li>The extension needs <strong>Allow access to file URLs</strong> enabled (<code>chrome://extensions</code> → Details).</li>
+          <li>Check the extension popup — if you see captures there but not in the Lab, refresh the Lab tab.</li>
+          <li>Open DevTools on the Lab tab and look for <code>[PromptForge bridge]</code> warnings.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>The extension captured nothing on ChatGPT / Claude / Gemini</summary>
+        <ul>
+          <li>Vendor DOM selectors occasionally change. Open <code>extension/content/site-config.js</code> and update the selectors for the affected site.</li>
+          <li>Reload the extension at <code>chrome://extensions</code> → click the refresh icon on the card.</li>
+          <li>The whole goal of that file is to be the <em>only</em> file you touch when this happens.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Cursor hook isn't firing</summary>
+        <ul>
+          <li>In Cursor: Settings → Hooks → check that <code>beforeSubmitPrompt: ./hooks/pmlab-capture.sh</code> is listed and loaded.</li>
+          <li>Verify the script is executable: <code>ls -l ~/.cursor/hooks/pmlab-capture.sh</code>.</li>
+          <li>Tail the output: <code>tail -f ~/.pmlab/cursor-captures.jsonl</code> and send a Cursor prompt.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Codex captures aren't showing up</summary>
+        <ul>
+          <li>Run <code>cursor-hooks/status-codex-watcher.sh</code> — it reports launchd state, process pid, rollout count, and tail of the watcher log.</li>
+          <li>Confirm the Codex Mac app or CLI has written sessions: <code>ls ~/.codex/sessions/*/*/*.jsonl | head</code>. If the directory is empty, send at least one Codex prompt first.</li>
+          <li>Tail the output file as you use Codex: <code>tail -f ~/.pmlab/codex-captures.jsonl</code>. A new record appears at every <code>task_complete</code> event in the rollout (i.e. when Codex finishes a turn).</li>
+          <li>By default we only backfill the last 7 days. To re-import older sessions: <code>rm ~/.pmlab/codex-watcher-state.json && PMLAB_CODEX_BACKFILL_DAYS=365 cursor-hooks/start-codex-watcher.sh</code>.</li>
+          <li>Restart watcher only: <code>cursor-hooks/stop-codex-watcher.sh && cursor-hooks/start-codex-watcher.sh</code>.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Quick Capture says "No extension — using local fallback"</summary>
+        <p>That's fine. Captures queue in <code>localStorage</code> and import automatically when you open the Lab. Install the extension if you want instant sync.</p>
+      </details>
+    </section>
+
+    <!-- ============== NEXT ============== -->
+    <section id="next">
+      <h2>What to upgrade next</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>1. Continuous Cursor sync</h3>
+          <p class="text-dim">A launchd job + tiny localhost endpoint that streams <code>~/.pmlab/cursor-captures.jsonl</code> into the Lab in real time. No manual "Import JSONL".</p>
+        </div>
+        <div class="card">
+          <h3>2. Golden-set regression tests</h3>
+          <p class="text-dim">Run every Golden dataset entry through a new prompt or model in one click and flag regressions. The BYO-key Playground/Experiments runner is the foundation; this builds on it.</p>
+        </div>
+        <div class="card">
+          <h3>3. Native macOS menu-bar app</h3>
+          <p class="text-dim">Owns the ⌘⇧L hotkey (no Shortcuts setup), watches the Cursor JSONL continuously, surfaces system-wide capture stats.</p>
+        </div>
+        <div class="card">
+          <h3>4. Team mode</h3>
+          <p class="text-dim">Opt-in cloud sync so PMs see each other's captures, library and golden datasets. Leaderboard prompt improvements.</p>
+        </div>
+      </div>
+      <p class="text-dim" style="text-align:center;margin-top:18px">Tell me which to build next.</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+  // ---- Setup checklist progress (saved in localStorage) ----
+  const KEY = 'pmlab_setup_progress';
+  const state = JSON.parse(localStorage.getItem(KEY) || '{}');
+  const steps = document.querySelectorAll('.step');
+  function refresh() {
+    let done = 0;
+    steps.forEach(s => {
+      const k = s.dataset.step;
+      const isDone = !!state[k];
+      s.classList.toggle('done', isDone);
+      s.querySelector('.check').classList.toggle('done', isDone);
+      s.querySelector('.check').textContent = isDone ? '✓' : '';
+      if (isDone) done++;
+    });
+    const pct = Math.round((done / steps.length) * 100);
+    document.getElementById('prog-bar').style.width = pct + '%';
+    document.getElementById('prog-text').textContent = done + ' / ' + steps.length;
+    const stat = document.getElementById('setup-stat');
+    stat.textContent = done + ' / ' + steps.length + ' complete';
+    stat.className = 'chip ' + (done === steps.length ? 'good' : done > 0 ? 'brand' : '');
+  }
+  steps.forEach(s => {
+    s.querySelector('.check').addEventListener('click', () => {
+      const k = s.dataset.step;
+      state[k] = !state[k];
+      localStorage.setItem(KEY, JSON.stringify(state));
+      refresh();
+    });
+  });
+  refresh();
+
+  // ---- Auto-fill local paths into the shell-script snippets ----
+  (function () {
+    const here = location.href.replace(/README\.html.*$/, '');
+    if (!here.startsWith('file://')) return;
+
+    const qcUrl = here + 'quick-capture.html';
+    const qcEl = document.getElementById('qc-cmd');
+    if (qcEl) qcEl.innerHTML = 'open -a <span class="str">"Google Chrome"</span> <span class="str">"' + qcUrl + '"</span>';
+
+    // Convert file:///Users/foo/Cursor/promptforge/ → /Users/foo/Cursor/promptforge/
+    const localPath = decodeURIComponent(here.replace(/^file:\/\//, ''));
+    const sync = document.getElementById('cursor-sync-cmd');
+    if (sync) sync.textContent = localPath + 'cursor-hooks/sync-now.sh';
+  })();
+
+  // ---- Copy-to-clipboard buttons ----
+  function copyText(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('ok');
+        setTimeout(() => { btn.textContent = orig; btn.classList.remove('ok'); }, 1200);
+      }
+      toast('Copied to clipboard');
+    });
+  }
+  document.querySelectorAll('pre.code [data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pre = btn.closest('pre');
+      // Get text minus the button itself
+      const clone = pre.cloneNode(true);
+      clone.querySelectorAll('button').forEach(b => b.remove());
+      copyText(clone.textContent.trim(), btn);
+    });
+  });
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+
+  // ---- Scrollspy for the TOC ----
+  const tocLinks = document.querySelectorAll('aside.toc a');
+  const sections = Array.from(document.querySelectorAll('main > section[id], main > div[id]')).filter(Boolean);
+  const allSections = [];
+  document.querySelectorAll('main section[id], main .hero[id]').forEach(s => allSections.push(s));
+  function onScroll() {
+    let active = allSections[0];
+    const y = window.scrollY + 100;
+    allSections.forEach(s => { if (s.offsetTop <= y) active = s; });
+    tocLinks.forEach(a => a.classList.toggle('active', active && a.getAttribute('href') === '#' + active.id));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+
+</body>
+</html>
